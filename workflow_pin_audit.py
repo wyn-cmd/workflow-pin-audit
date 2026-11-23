@@ -17,6 +17,7 @@ CHECK_INFO = {
     "WPA004": ("medium", "workflow or job grants write-all token permissions"),
     "WPA005": ("low", "workflow has no top level permissions block"),
     "WPA006": ("high", "untrusted context value is interpolated into a run step"),
+    "WPA007": ("low", "workflow uses deprecated set-output command"),
 }
 
 SEVERITY_RANK = {"high": 3, "medium": 2, "low": 1}
@@ -52,6 +53,7 @@ RUN_RE = re.compile(r"^(\s*)(?:-\s+)?run:(\s*)(.*)$")
 PERM_RE = re.compile(r"^(\s*)(?:-\s+)?permissions:(\s*)(.*)$")
 PRT_KEY_RE = re.compile(r"^\s*(?:-\s+)?pull_request_target:\s*$")
 PRT_LIST_RE = re.compile(r"^\s*-\s*pull_request_target\s*$")
+SET_OUTPUT_RE = re.compile(r"set-output")
 SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 
 SKIP_DIRECTORIES = {".git", ".venv", "venv", "node_modules", "__pycache__", ".tox"}
@@ -156,6 +158,9 @@ def scan_text(text, display_path):
             if "write-all" in value:
                 findings.append(Finding(display_path, number, "WPA004", stripped))
             continue
+
+        if SET_OUTPUT_RE.search(line):
+            findings.append(Finding(display_path, number, "WPA007", stripped))
 
         uses_match = USES_RE.match(line)
         if uses_match:
