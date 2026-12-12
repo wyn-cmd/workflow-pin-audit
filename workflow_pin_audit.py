@@ -259,6 +259,12 @@ def print_report(findings, counts, scanned):
 def list_checks():
     for check in sorted(CHECK_INFO):
         severity, message = CHECK_INFO[check]
+        # An unknown severity or empty message would print a misleading row and
+        # could break the summary that maps severities to ranks later on.
+        if severity not in SEVERITY_RANK:
+            raise ValueError(f"{check} has unknown severity: {severity!r}")
+        if not message.strip():
+            raise ValueError(f"{check} has an empty message")
         print(f"{check}  {severity.upper():<6}  {message}")
 
 
