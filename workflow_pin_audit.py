@@ -237,6 +237,8 @@ def scan_paths(paths):
 def summarise(findings):
     counts = {"high": 0, "medium": 0, "low": 0}
     for finding in findings:
+        if finding.severity not in counts:
+            raise ValueError(f"unexpected severity: {finding.severity}")
         counts[finding.severity] += 1
     counts["total"] = len(findings)
     return counts
