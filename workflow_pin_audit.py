@@ -256,10 +256,15 @@ def print_report(findings, counts, scanned):
     print(f"{counts['total']} findings in {scanned} workflow files ({counts['high']} high, {counts['medium']} medium, {counts['low']} low)")
 
 
-def list_checks():
+def list_checks(severity=None):
+    # Reject an unknown severity instead of printing nothing by mistake.
+    if severity is not None and severity not in SEVERITY_RANK:
+        raise ValueError(f"unknown severity: {severity}")
     for check in sorted(CHECK_INFO):
-        severity, message = CHECK_INFO[check]
-        print(f"{check}  {severity.upper():<6}  {message}")
+        level, message = CHECK_INFO[check]
+        if severity is not None and level != severity:
+            continue
+        print(f"{check}  {level.upper():<6}  {message}")
 
 
 def build_parser():
