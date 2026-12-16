@@ -119,6 +119,8 @@ def collect_run_block_lines(lines):
 def classify_uses(ref):
     # Returns the check id that applies to a uses value, or None when the
     # reference is either local to the repository or immutably pinned.
+    if not isinstance(ref, str):
+        return "WPA001"
     if not ref:
         return "WPA001"
     if ref.startswith("./") or ref.startswith("../"):
